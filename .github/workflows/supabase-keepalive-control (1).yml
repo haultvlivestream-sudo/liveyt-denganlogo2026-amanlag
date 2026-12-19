@@ -1,0 +1,36 @@
+name: Penjaga Supabase
+
+# Dijalankan dari /control (Jadwal Live Otomatis, pola "Setiap N hari sekali").
+# Hanya menyentuh database Supabase supaya project gratis tidak dijeda. Jalan sekitar 10 detik.
+# Letakkan di repo LIVE: .github/workflows/penjaga-supabase.yml
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping Supabase IHYA
+        env:
+          SUPABASE_URL: https://knjeygdckuaekqjepspc.supabase.co
+          # Kunci PUBLISHABLE yang sama dengan di config.js (bukan kunci secret!)
+          SUPABASE_KEY: sb_publishable_TWu2RVsHoTSlvRZPSF0ziw_Qmokmdaz
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 --retry 3 --retry-delay 5 \
+            "$SUPABASE_URL/rest/v1/site_content?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY")
+          echo "Respon Supabase: HTTP $code"
+          test "$code" = "200"
+      - name: Ping Supabase project pertama
+        if: always()
+        env:
+          SUPABASE_URL: https://otronsgbruobxghrvtja.supabase.co
+          SUPABASE_KEY: sb_publishable_QKZxMXFW04NfujYbrSquJQ_DuHI1JlG
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 --retry 3 --retry-delay 5 \
+            "$SUPABASE_URL/rest/v1/site_content?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY")
+          echo "Respon Supabase project pertama: HTTP $code"
+          test "$code" = "200"
