@@ -1,4 +1,4 @@
-name: LIVE FIX AGUSTUS 2026 2CAM HAUL GDN
+name: LIVE FIX AGUSTUS 2026 2 CAM HAUL GDN
 
 on:
   workflow_dispatch:
@@ -44,7 +44,7 @@ jobs:
           
           OVERLAY_FILE="2camgdn.png"
           if [ ! -f "$OVERLAY_FILE" ]; then
-            echo "ERROR: File $OVERLAY_FILE tidak ditemukan!"
+            echo "ERROR: File overlay tidak ditemukan!"
             ls
             exit 1
           fi
@@ -82,16 +82,20 @@ jobs:
 
             echo "🚀 SUMBER DITEMUKAN! Memulai FFmpeg Auto-Kill & Anti-Nyandet..."
 
+            # Samakan ukuran overlay dengan resolusi video sumber (sekali saja)
+            SIZE=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$VIDEO_URL" | head -n1)
+            [[ "$SIZE" =~ ^[0-9]+x[0-9]+$ ]] || SIZE="1920x1080"
+            ffmpeg -y -v error -i "$OVERLAY_FILE" -vf "scale=${SIZE/x/:},format=rgba" -frames:v 1 overlay_fit.png
+
             # EKSEKUSI FFMPEG:
-            # - Video sumber (resolusi apa pun) dipaksa penuh 1920x1080
-            # - Overlay PNG dipaskan 1920x1080 (full layar)
+            # - Overlay PNG full layar mengikuti resolusi video
             ffmpeg \
               -rw_timeout 5000000 \
               -thread_queue_size 4096 -i "$VIDEO_URL" \
-              -thread_queue_size 1024 -loop 1 -framerate 30 -i "$OVERLAY_FILE" \
-              -filter_complex "[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,fps=30[base]; [1:v]scale=1920:1080,setsar=1[ovl]; [base][ovl]overlay=0:0:shortest=1[outv]" \
+              -thread_queue_size 1024 -i overlay_fit.png \
+              -filter_complex "[0:v][1:v]overlay=0:0[outv]" \
               -map "[outv]" -map 0:a? \
-              -c:v libx264 -preset ultrafast -tune zerolatency -b:v 4500k -maxrate 5000k -bufsize 10000k \
+              -c:v libx264 -preset ultrafast -tune zerolatency -b:v 3500k -maxrate 4500k -bufsize 4500k \
               -pix_fmt yuv420p -g 60 -keyint_min 60 -sc_threshold 0 \
               -c:a aac -b:a 128k -ar 44100 -ac 2 \
               -flvflags no_duration_filesize \
