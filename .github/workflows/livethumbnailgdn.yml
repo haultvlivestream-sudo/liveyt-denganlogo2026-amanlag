@@ -22,15 +22,17 @@ jobs:
         run: |
           set +e
 
-          if [ ! -f "thumbgdn.png" ]; then
-            echo "ERROR: File thumbgdn.jpg tidak ditemukan!"
+          THUMB="thumbgdn.png"
+          [ -f "$THUMB" ] || THUMB="thumbgdn.jpg"
+          if [ ! -f "$THUMB" ]; then
+            echo "ERROR: File thumbgdn.png / thumbgdn.jpg tidak ditemukan!"
             ls
             exit 1
           fi
 
           # Buat klip 10 detik SEKALI saja: gambar full 1920x1080 + audio hening
           ffmpeg -y -v error \
-            -loop 1 -framerate 30 -i thumbgdn.jpg \
+            -loop 1 -framerate 30 -i "$THUMB" \
             -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
             -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,format=yuv420p" \
             -c:v libx264 -preset veryfast -tune stillimage \
