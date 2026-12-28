@@ -42,7 +42,7 @@ jobs:
             COOKIE_ARG=""
           fi
           
-          OVERLAY_FILE="2camgdn.png"
+          OVERLAY_FILE="1camgdn.png"
           if [ ! -f "$OVERLAY_FILE" ]; then
             echo "ERROR: File overlay tidak ditemukan!"
             ls
