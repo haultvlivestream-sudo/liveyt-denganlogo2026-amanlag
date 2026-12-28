@@ -22,7 +22,7 @@ jobs:
         run: |
           set +e
 
-          if [ ! -f "thumbgdn.jpg" ]; then
+          if [ ! -f "thumbgdn.png" ]; then
             echo "ERROR: File thumbgdn.jpg tidak ditemukan!"
             ls
             exit 1
