@@ -1,0 +1,50 @@
+name: LIVE THUMBNAIL
+
+on:
+  workflow_dispatch:
+    inputs:
+      kunci_rtmp:
+        description: 'Stream Key YouTube'
+        required: true
+
+jobs:
+  streaming:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 2. Install Tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: 3. Live Thumbnail Tanpa Suara
+        run: |
+          set +e
+
+          if [ ! -f "thumbgdn.jpg" ]; then
+            echo "ERROR: File thumbgdn.jpg tidak ditemukan!"
+            ls
+            exit 1
+          fi
+
+          # Buat klip 10 detik SEKALI saja: gambar full 1920x1080 + audio hening
+          ffmpeg -y -v error \
+            -loop 1 -framerate 30 -i thumbgdn.jpg \
+            -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
+            -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,format=yuv420p" \
+            -c:v libx264 -preset veryfast -tune stillimage \
+            -b:v 3000k -minrate 3000k -maxrate 3000k -bufsize 6000k -x264-params nal-hrd=cbr \
+            -g 60 -keyint_min 60 -sc_threshold 0 \
+            -c:a aac -b:a 128k -ar 44100 -ac 2 \
+            -t 10 thumb.mp4 || exit 1
+
+          # Putar klip terus-menerus tanpa encode ulang (sangat ringan)
+          while true; do
+            ffmpeg -re -stream_loop -1 -i thumb.mp4 -c copy \
+              -flvflags no_duration_filesize \
+              -f flv "rtmp://a.rtmp.youtube.com/live2/${{ github.event.inputs.kunci_rtmp }}"
+
+            echo "Stream terputus, mengulang dalam 2 detik..."
+            sleep 2
+          done
