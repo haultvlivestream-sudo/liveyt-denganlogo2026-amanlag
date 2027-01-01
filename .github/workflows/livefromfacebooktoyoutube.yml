@@ -86,9 +86,9 @@ jobs:
               -threads 0 \
               -reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 10 \
               -rw_timeout 15000000 \
-              -re -i "$VIDEO_URL" \
+              -i "$VIDEO_URL" \
               -stream_loop -1 -i "$LOGO_FILE" \
-              -filter_complex "[0:2]scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2[main]; [1:v]colorkey=0x006900:0.1:0.1,scale=170:-1[logo]; [main][logo]overlay=W-w-40:40[outv]" \
+              -filter_complex "[0:2]scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2[main]; [1:v]colorkey=0x006900:0.1:0.1,scale=170:-1[logo]; [main][logo]overlay=W-w-40:40,realtime[outv]" \
               -map "[outv]" -map 0:a:0? \
               -c:v libx264 -preset superfast -profile:v high -level 4.2 \
               -b:v 9000k -maxrate 10000k -bufsize 15000k \
