@@ -1,4 +1,4 @@
-name: Live Streaming Fix Sept 2026 FB to YT Bantu Asamani Tv
+name: Live Streaming Fix Sept 2026 FB to YT IHYA' 7 TV Ultra HD Real
 
 on:
   workflow_dispatch:
@@ -92,7 +92,7 @@ jobs:
               -i "$VIDEO_URL" \
               -stream_loop -1 -i "$LOGO_FILE" \
               -i "$OVERLAY_FILE" \
-              -filter_complex "[0:2]scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2[main]; [2:v]scale=1920:1080:flags=lanczos[frame]; [1:v]colorkey=0x006900:0.1:0.1,scale=170:-1[logo]; [main][frame]overlay=0:0[bg]; [bg][logo]overlay=40:40,realtime[outv]" \
+              -filter_complex "[0:2]scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2[main]; [2:v]scale=1920:1080:flags=lanczos[frame]; [1:v]colorkey=0x0505C8:0.1:0.1,scale=160:-1[logo]; [main][frame]overlay=0:0[bg]; [bg][logo]overlay=40:40,realtime[outv]" \
               -map "[outv]" -map 0:a:0? \
               -c:v libx264 -preset superfast -profile:v high -level 4.2 \
               -b:v 9000k -maxrate 10000k -bufsize 15000k \
