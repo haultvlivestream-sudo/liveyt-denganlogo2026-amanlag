@@ -49,7 +49,7 @@ jobs:
           else
             COOKIE_ARG=""
           fi
-          
+
           LOGO_FILE="logoihyajuni2026.mp4"
           if [ ! -f "$LOGO_FILE" ]; then
             echo "❌ ERROR: File $LOGO_FILE tidak ditemukan di repository!"
@@ -61,7 +61,7 @@ jobs:
             echo "=========================================================="
             echo "--- [$(date)] Mengambil Stream HD Terbaik dari Facebook ---"
             echo "=========================================================="
-            
+
             VIDEO_URL=$(yt-dlp $COOKIE_ARG \
                                 --force-ipv4 \
                                 --no-cache-dir \
@@ -86,10 +86,10 @@ jobs:
               -threads 0 \
               -reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 10 \
               -rw_timeout 15000000 \
-              -i "$VIDEO_URL" \
+              -re -i "$VIDEO_URL" \
               -stream_loop -1 -i "$LOGO_FILE" \
               -filter_complex "[0:2]scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos,pad=1920:1080:(ow-iw)/2:(oh-ih)/2[main]; [1:v]colorkey=0x006900:0.1:0.1,scale=170:-1[logo]; [main][logo]overlay=W-w-40:40[outv]" \
-              -map "[outv]" -map 0:3? \
+              -map "[outv]" -map 0:a:0? \
               -c:v libx264 -preset superfast -profile:v high -level 4.2 \
               -b:v 9000k -maxrate 10000k -bufsize 15000k \
               -pix_fmt yuv420p -g 60 -keyint_min 60 -sc_threshold 0 \
@@ -99,4 +99,3 @@ jobs:
             echo "⚠️ Stream terputus atau selesai. Mengulang kembali dalam 10 detik..."
             sleep 10
           done
-          
